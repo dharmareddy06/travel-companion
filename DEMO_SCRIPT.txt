@@ -1,0 +1,45 @@
+[0:00 — HOOK]
+Hello everyone. Today, I am excited to show you TravelCompanion, a secure, intelligent, and highly cooperative AI travel concierge. Planning travel is usually a chore of juggling hotel budgets, weather forecasts, and calendar agendas. TravelCompanion automates this whole process while keeping your personal data safe and keeping you, the user, in complete control.
+
+[0:20 — WHAT IT IS]
+TravelCompanion is built on the brand new Google Agent Development Kit 2.0 framework under the Concierge Agents track. It uses a multi-agent workflow graph to orchestrate specialized LLM agents, connects to a local Model Context Protocol server for real-time flight and hotel data, and uses a human-in-the-loop validation gate.
+
+[0:40 — SHOW THE BANNER]
+(show assets/cover_page_banner.png)
+As you can see on our project banner, TravelCompanion is designed with three core pillars in mind: Multi-Agent Orchestration, MCP Tooling, and Security Checkpoints. It's built to turn complex natural language requests into structured, verified itineraries.
+
+[1:00 — ARCHITECTURE]
+(show assets/architecture_diagram.png)
+Let's take a look at the system architecture. Our workflow begins with a Security Checkpoint node. The checkpoint scrubs PII and checks for prompt injections or restricted destinations before the request ever reaches an LLM. If the input is safe, the graph routes the request to our Orchestrator Node. 
+
+The Orchestrator acts as our coordinator, using AgentTools to delegate tasks. It asks the Travel Planner agent to search for flight options, hotels, and attractions, and asks the Weather Assistant agent to fetch weather forecasts. Both sub-agents query our local MCP Server via stdio. 
+
+Once the data is combined, the workflow moves to the Human Review node. Here, the system pauses execution using a RequestInput event, allowing a human reviewer to approve or reject the draft. Only after approval does the workflow transition to the Final Output node.
+
+[2:00 — LIVE DEMO]
+(switch to playground at localhost:18081)
+Let's see this in action. I'll enter a safe query in our Dev UI: "I want to travel to San Francisco for 3 days with a budget of $500." 
+
+(pause)
+
+In the logs, we can see the Security Checkpoint immediately classifies this query as safe and clean. The Orchestrator kicks off, spawning the Travel Planner and Weather Assistant. They call the local MCP tools `search_flights_and_hotels`, `get_weather_forecast`, and `get_local_events` to retrieve accurate rates and fog alerts.
+
+(pause)
+
+Now, notice how the playground pauses. It is waiting at our Human Review node! We see the draft itinerary detailing Orange Village Hostel for $60 a night, flight options, and layers-based packing suggestions for San Francisco's foggy 60-degree weather. 
+
+I will click "Approve" and set the payload to True.
+
+(pause)
+
+Immediately, the workflow resumes, transitions to Final Output, and presents our formatted, approved travel proposal.
+
+[3:00 — SECURITY & MCP]
+Let's check our security boundary by typing a restricted query: "I want to travel to North Korea." As you can see, the Security Checkpoint node catches this, writes a Warning audit log, and blocks the request immediately, routing directly to the final failure page. 
+
+Our prompt injection checks work the same way—any attempt to override the system instructions is blocked at the gate.
+
+[3:30 — IMPACT / CLOSE]
+TravelCompanion shows the true power of ADK 2.0. By separating specialized agent concerns, leveraging local MCP servers for accurate facts, and securing inputs behind a regex checkpoint and HITL gate, we have created a travel assistant that is not only powerful, but trustworthy. 
+
+Thank you for your time, and I look forward to your questions.
